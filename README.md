@@ -7,7 +7,7 @@ React + TypeScript frontend, FastAPI backend, PostgreSQL database.
 Requires Docker with Compose v2.
 
 ```bash
-cp env.default .env      # optional - sensible defaults are built in (PowerShell: Copy-Item env.default .env)
+cp env.example .env      # optional - sensible defaults are built in (PowerShell: Copy-Item env.example .env)
 docker compose up --build
 ```
 
@@ -104,4 +104,4 @@ Errors: `404` not found, `409` duplicate email, `422` validation (field-level me
 ## Notes
 
 - The patient summary is generated deterministically from templates instead from an LLM.
-- Ports and credentials are configurable via `.env` (see `env.default`).
+- Ports and credentials are configurable via `.env` (see `env.example`).
