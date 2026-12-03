@@ -64,7 +64,7 @@ export function usePatientDetail() {
       p &&
       window.confirm(`Delete ${p.first_name} ${p.last_name}? This also removes their notes.`)
     )
-      del.mutate(p.id, { onSuccess: () => navigate('/patients/new') })
+      del.mutate(p.id, { onSuccess: () => navigate('/patients') })
   }
 
   return { p, error, isLoading, refetch, del, onDelete }

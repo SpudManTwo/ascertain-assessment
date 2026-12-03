@@ -108,11 +108,9 @@ export default function View({
         </section>
 
         <div className="flex justify-end gap-2">
-          {id !== undefined && (
-            <Link to={`/patients/${id}`} className="btn-secondary">
-              Cancel
-            </Link>
-          )}
+          <Link to={id ? `/patients/${id}` : '/patients'} className="btn-secondary">
+            Cancel
+          </Link>
           <button className="btn-primary" disabled={isSubmitting || save.isPending}>
             {save.isPending ? 'Saving…' : id ? 'Save changes' : 'Create patient'}
           </button>

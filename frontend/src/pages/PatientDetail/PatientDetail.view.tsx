@@ -185,8 +185,8 @@ export function PatientDetailView({
     const notFound = error instanceof ApiError && error.status === 404
     return (
       <div className="space-y-3">
-        <Link to="/patients/new" className="btn-secondary">
-          <ArrowLeft size={16} /> New patient
+        <Link to="/patients" className="btn-secondary">
+          <ArrowLeft size={16} /> Patients
         </Link>
         <ErrorBanner
           message={notFound ? 'Patient not found.' : errorMessage(error)}
@@ -198,8 +198,8 @@ export function PatientDetailView({
 
   return (
     <div className="space-y-4">
-      <Link to="/patients/new" className="inline-flex items-center gap-1 text-sm text-blue-600">
-        <ArrowLeft size={14} /> New patient
+      <Link to="/patients" className="inline-flex items-center gap-1 text-sm text-blue-600">
+        <ArrowLeft size={14} /> Patients
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

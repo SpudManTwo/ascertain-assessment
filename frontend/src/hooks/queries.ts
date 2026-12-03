@@ -1,13 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/patients'
-import type { PatientInput } from '../api/types'
+import type { PatientInput, PatientQuery } from '../api/types'
 
 export const keys = {
   patients: ['patients'] as const,
+  list: (q: PatientQuery) => ['patients', 'list', q] as const,
   patient: (id: number) => ['patients', id] as const,
   notes: (id: number) => ['patients', id, 'notes'] as const,
   summary: (id: number) => ['patients', id, 'summary'] as const,
 }
+
+export const usePatients = (q: PatientQuery) =>
+  useQuery({
+    queryKey: keys.list(q),
+    queryFn: () => api.listPatients(q),
+    placeholderData: keepPreviousData,
+  })
+
+export const usePatientStats = () =>
+  useQuery({ queryKey: ['patients', 'stats'], queryFn: api.getStats })
 
 export const usePatient = (id: number) =>
   useQuery({

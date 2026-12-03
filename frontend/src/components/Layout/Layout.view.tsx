@@ -1,11 +1,12 @@
 import { Suspense } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { Activity, Menu, Moon, Plus, Sun, X } from 'lucide-react'
+import { Activity, LayoutDashboard, Menu, Moon, Plus, Sun, Users, X } from 'lucide-react'
 import clsx from 'clsx'
 import { Spinner } from '../ui'
 
 const nav = [
-  { to: '/patients/new', label: 'New patient', icon: Plus, end: true },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/patients', label: 'Patients', icon: Users, end: false },
 ]
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

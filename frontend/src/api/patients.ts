@@ -1,12 +1,16 @@
 import { request } from './client'
 import type {
   Note,
+  PatientStats,
   Patient,
   PatientInput,
+  PatientPage,
+  PatientQuery,
   PatientSummary,
 } from './types'
 
 export const api = {
+  listPatients: (q: PatientQuery) => request<PatientPage>('/patients', { params: { ...q } }),
   getPatient: (id: number) => request<Patient>(`/patients/${id}`),
   createPatient: (body: PatientInput) => request<Patient>('/patients', { method: 'POST', body }),
   updatePatient: (id: number, body: PatientInput) =>
@@ -18,4 +22,5 @@ export const api = {
   deleteNote: (id: number, noteId: number) =>
     request<void>(`/patients/${id}/notes/${noteId}`, { method: 'DELETE' }),
   getSummary: (id: number) => request<PatientSummary>(`/patients/${id}/summary`),
+  getStats: () => request<PatientStats>('/patients/stats'),
 }
