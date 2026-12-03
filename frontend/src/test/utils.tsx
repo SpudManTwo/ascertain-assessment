@@ -41,10 +41,8 @@ export const makePatient = (over: Partial<Patient> = {}): Patient => ({
 
 export const mockFetch = (
   handler: (url: string, init?: RequestInit) => Response | Promise<Response>,
-) => {
-  const mock = vi.fn((url: string, init?: RequestInit) =>
-    Promise.resolve(handler(String(url), init)),
+) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => Promise.resolve(handler(String(url), init))),
   )
-  vi.stubGlobal('fetch', mock)
-  return mock
-}

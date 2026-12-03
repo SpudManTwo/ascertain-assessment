@@ -1,0 +1,74 @@
+# Production-like stack:  docker compose up --build
+# Hot-reload dev stack:   docker compose up --build backend-dev frontend-dev
+# (the *-dev services are in the "dev" profile, which is enabled automatically when they are named)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ascertain}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ascertain}
+      POSTGRES_DB: ${POSTGRES_DB:-ascertain}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend: &backend
+    build: ./backend
+    environment: &backend-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ascertain}:${POSTGRES_PASSWORD:-ascertain}@db:5432/${POSTGRES_DB:-ascertain}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+
+  # ---- Development (hot reload) ----
+  backend-dev:
+    <<: *backend
+    profiles: [dev]
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "true"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./backend:/app
+    environment:
+      <<: *backend-env
+      WATCHFILES_FORCE_POLLING: "true" # reliable change detection on Windows/macOS bind mounts
+
+  frontend-dev:
+    profiles: [dev]
+    build:
+      context: ./frontend
+      target: dev
+    command: npm run dev -- --host 0.0.0.0
+    ports:
+      - "${FRONTEND_DEV_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      VITE_API_PROXY: http://backend-dev:8000
+      CHOKIDAR_USEPOLLING: "true"
+    depends_on:
+      - backend-dev
+
+volumes:
+  pgdata:
+  frontend_node_modules:
